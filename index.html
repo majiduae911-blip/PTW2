@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة تصاريح العمل التفاعلية (PDO SP-2329)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and ReactDOM CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel for inline JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap');
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        const translations = {
+          ar: {
+            dir: 'rtl',
+            title: "منصة تصاريح العمل التفاعلية (PDO SP-2329)",
+            subtitle: "النظام الرقمي لسلامة العمليات وإدارة تصاريح الحقول النفطية",
+            designer: "تصميم: ماجد المحرمي",
+            langToggle: "English",
+            
+            navDashboard: "لوحة التحليلات الميدانية",
+            navSimulator: "مُعالج تصاريح العمل (تفاعلي)",
+            navGuide: "دليل المواصفات SP-2329",
+            navQuiz: "اختبار كفاءة السلامة",
+            navGlossary: "قاموس المصطلحات الحقلية",
+
+            activePermits: "التصاريح النشطة حالياً",
+            pendingApprovals: "بانتظار موافقة جهة الإصدار",
+            isolatedEquipment: "نقاط العزل النشطة (LOTO)",
+            gasTestsRequired: "فحوصات الغاز المجدولة اليوم",
+            simopsCount: "العمليات المتزامنة النشطة (SIMOPS)",
+            safetyAlert: "تنبيه سلامة عمليات",
+            simopsWarning: "تنبيه SIMOPS: يوجد تداخل عمل في حقل قرن العلم بين الصيانة الميكانيكية وفحص الآبار.",
+            permitDistribution: "توزيع التصاريح حسب الفئة والمخاطر",
+            classA: "الفئة (أ) - مخاطر عالية جداً",
+            classB: "الفئة (ب) - مخاطر متوسطة/منخفضة",
+            emergencyDrill: "محاكاة حالة طوارئ ميدانية",
+            triggerSimAlert: "تشغيل محاكاة إنذار الغاز الميداني",
+            resetAlert: "إعادة تعيين الحالة الطبيعية",
+            safeOps: "العمليات في حالة آمنة ومستقرة",
+
+            simHeader: "نظام محاكاة إصدار تصاريح العمل الميدانية",
+            simSub: "أدخل بيانات العمل الميداني لتحديد الاحتياطات ومسار الاعتماد ومستوى المخاطر التلقائي.",
+            step: "الخطوة",
+            step1: "تفاصيل العمل والحقل",
+            step2: "تقييم المخاطر والعزل",
+            step3: "الاعتماد وإصدار الرقم المرجعي",
+            next: "التالي",
+            prev: "السابق",
+            field: "الحقل النفطي المستهدف",
+            selectField: "-- اختر الحقل --",
+            facility: "المنشأة / المحطة",
+            jobDesc: "وصف دقيق للعمل المطلوب تنفيذه",
+            jobDescPlaceholder: "مثال: استبدال صمام التدفق لخط النفط الخام بضغط 150 رطل/بوصة مربعة...",
+            permitType: "نوع التصريح الأساسي",
+            hotWork: "عمل ساخن (مصادر اشتعال نشطة)",
+            coldWork: "عمل بارد (لا توجد مصادر اشتعال)",
+            confinedSpace: "دخول الأماكن المغلقة (الصهاريج والأوعية)",
+            excavation: "أعمال حفر ميدانية (أكثر من 30 سم)",
+            radiography: "التصوير الإشعاعي والاختبارات غير التدميرية (NDT)",
+            hazardsTitle: "المخاطر المحتملة المصاحبة للعمل",
+            hazGas: "وجود غاز كبريتيد الهيدروجين السام (H2S)",
+            hazPress: "خطوط أو أوعية تحت ضغط تشغيلي عالٍ",
+            hazVolt: "أنظمة ومعدات كهربائية ذات جهد عالٍ/منخفض",
+            hazHeight: "العمل على ارتفاعات (أعلى من 1.8 متر)",
+            precautionsTitle: "احتياطات السلامة الإلزامية المطلوبة",
+            reqGasTest: "فحص الغاز المستمر (AGT) مطلوب قبل وبأثناء العمل",
+            reqLoto: "العزل الميكانيكي أو الكهربائي (LOTO / EPI) مطلوب",
+            reqTric: "إجراء اجتماع ما قبل العمل وتعبئة بطاقة (TRIC)",
+            reqStandby: "تعيين شخص مراقب في وضع الاستعداد (Standby Man)",
+            applicantName: "اسم مقدم طلب التصريح (Applicant)",
+            holderName: "اسم حامل التصريح المشرف على العمل (Holder)",
+            issuerName: "الجهة المصدرة المعتمدة (Area Authority / Issuer)",
+            generatePermit: "توليد واعتماد وثيقة التصريح الرقمية",
+            permitDocTitle: "وثيقة تصريح العمل الرسمية المعتمدة (نسخة محاكاة)",
+            docRef: "رقم التصريح المرجعي",
+            docStatus: "حالة التصريح حالياً",
+            statusApproved: "معتمد ومرخص للعمل الميداني",
+            authMessage: "بناءً على الصلاحيات الممنوحة للجهة المصدرة وطبقاً للمواصفة SP-2329، يُصرح للمجموعة المذكورة بالبدء في العمل شريطة الالتزام الصارم بجميع ضوابط السلامة المذكورة أدناه.",
+            printDoc: "طباعة وثيقة التصريح للميدان",
+
+            guideHeader: "الدليل الميداني السريع لمعيار PDO SP-2329",
+            guideIntro: "يُحدد معيار SP-2329 الضوابط الصارمة لضمان حماية الأرواح والمنشآت النفطية في سلطنة عُمان. إليك تصنيف وتفصيل المتطلبات:",
+            classADesc: "يتطلب تصريح الفئة (أ) موافقة خطية من مسؤول المنطقة (Area Authority) بعد مراجعة موقع العمل، ويُستخدم للأعمال ذات المخاطر الحرجة مثل دخول الأوعية المغلقة، العمل الساخن في مناطق الخطورة الأولى (Zone 1)، والعزل الكهربائي المعقد.",
+            classBDesc: "يغطي الأعمال ذات المخاطر المتوسطة مثل الأعمال الباردة، أعمال الحفر السطحية، والعمل الساخن خارج المناطق المصنفة خطرة، ويتطلب ترخيصاً من المشرف المسؤول بالمنطقة.",
+            tricDesc: "بطاقة تحديد المخاطر لحديث ما قبل العمل (TRIC) هي أداة تفاعلية يومية يجتمع فيها المشرف مع طاقمه لمناقشة مخاطر المهمة المحددة قبل البدء الفعلي لضمان وعي الجميع بالخطورة المحيطة.",
+            isolationDesc: "العزل لفترات ممتدة (EPI) وإجراءات القفل والبطاقات (LOTO) تتطلب إثباتاً تاماً لفصل مصادر الطاقة ميكانيكياً أو كهربائياً بمفاتيح وأقفال خاصة وتسجيلها في لوحة العزل التابعة للمحطة.",
+
+            quizTitle: "اختبار تقييم المعرفة بنظام تصاريح العمل النفطية",
+            quizSub: "اختبر معلوماتك لضمان الفهم الصحيح لمتطلبات السلامة وتجنب الحوادث الجسيمة في الحقول.",
+            question: "السؤال",
+            checkAnswer: "تحقق من الإجابة",
+            score: "النتيجة النهائية",
+            tryAgain: "إعادة المحاولة من جديد",
+            congrats: "ممتاز! معرفتك بالمعيار النفطي SP-2329 قوية جداً وتضمن حماية طاقم العمل.",
+            improve: "نقترح عليك مراجعة الدليل الميداني المرفق لضمان الإلمام التام بجميع تفاصيل العزل وتراخيص الغاز.",
+
+            glossaryHeader: "قاموس المصطلحات والاختصارات الهندسية بالحقول النفطية",
+            glossarySearch: "ابحث عن الاختصار أو المصطلح...",
+            term: "المصطلح / الاختصار",
+            meaning: "المعنى الهندسي والتشغيلي بالحقلي النفطي",
+            fieldApplicability: "الاستخدام في الحقل والتراخيص"
+          },
+          en: {
+            dir: 'ltr',
+            title: "PTW Interactive Dashboard (PDO SP-2329)",
+            subtitle: "Digital Process Safety & Permit Management for Oilfield Operations",
+            designer: "Design: Majid Al-Mahrami",
+            langToggle: "العربية",
+            
+            navDashboard: "Field Operations Dashboard",
+            navSimulator: "PTW Wizard (Interactive)",
+            navGuide: "SP-2329 Reference Guide",
+            navQuiz: "Safety Competency Test",
+            navGlossary: "Field Glossary",
+
+            activePermits: "Currently Active Permits",
+            pendingApprovals: "Pending Issuer Sign-off",
+            isolatedEquipment: "Active Isolation Points (LOTO)",
+            gasTestsRequired: "Scheduled Gas Tests Today",
+            simopsCount: "Active Simultaneous Ops (SIMOPS)",
+            safetyAlert: "Process Safety Alert",
+            simopsWarning: "SIMOPS Warning: Activity overlap detected in Qarn Alam between mechanical maintenance and well testing.",
+            permitDistribution: "Permit Distribution by Class & Hazard",
+            classA: "Class A - High Risk Permits",
+            classB: "Class B - Medium/Low Risk Permits",
+            emergencyDrill: "Simulate Field Emergency",
+            triggerSimAlert: "Simulate Field H2S/Gas Alert",
+            resetAlert: "Reset to Normal Operations",
+            safeOps: "All Operations Running Safely & Stable",
+
+            simHeader: "Field Permit to Work Simulator",
+            simSub: "Enter operation details to determine safety controls, approval workflows, and risks dynamically.",
+            step: "Step",
+            step1: "Field & Job Information",
+            step2: "Risk Assessment & Isolation",
+            step3: "Authorization & Document Generation",
+            next: "Next",
+            prev: "Previous",
+            field: "Target Oilfield",
+            selectField: "-- Select Field --",
+            facility: "Facility / Station",
+            jobDesc: "Detailed Scope of Work",
+            jobDescPlaceholder: "e.g., Replacement of flowline block valve on 150 PSI crude line...",
+            permitType: "Primary Permit Category",
+            hotWork: "Hot Work (Active ignition sources)",
+            coldWork: "Cold Work (No active ignition source)",
+            confinedSpace: "Confined Space Entry (Vessel/Tank)",
+            excavation: "Excavation Works (Greater than 30 cm)",
+            radiography: "Radiography and Non-Destructive Testing (NDT)",
+            hazardsTitle: "Potential Hazards Present",
+            hazGas: "Presence of toxic Hydrogen Sulfide (H2S)",
+            hazPress: "Under-pressure lines or vessels",
+            hazVolt: "High/Low Voltage electrical systems",
+            hazHeight: "Working at Height (Above 1.8 meters)",
+            precautionsTitle: "Mandatory Safety Controls Required",
+            reqGasTest: "Continuous Gas Testing (AGT) required before and during work",
+            reqLoto: "Mechanical or Electrical Isolation (LOTO/EPI) required",
+            reqTric: "Pre-job Toolbox Talk and TRIC card completion required",
+            reqStandby: "Dedicated Standby Man assigned at location",
+            applicantName: "Permit Applicant Name",
+            holderName: "Permit Holder Name (Supervisor)",
+            issuerName: "Authorized Issuer (Area Authority)",
+            generatePermit: "Generate & Approve Digital PTW",
+            permitDocTitle: "Official Permit to Work Document (Simulation)",
+            docRef: "Permit Reference No.",
+            docStatus: "Current Document Status",
+            statusApproved: "Approved & Authorized for Execution",
+            authMessage: "Pursuant to the authority vested in the Area Authority under SP-2329, authorization is hereby granted to execute the defined scope of work subject to strict compliance with all safety conditions specified.",
+            printDoc: "Print Field Copy of Permit",
+
+            guideHeader: "Quick Guide to PDO SP-2329 Specifications",
+            guideIntro: "The SP-2329 standard governs how risk is controlled in Petroleum Development Oman concessions. Key protocols include:",
+            classADesc: "Class A Permits govern high-risk work. They require physical site verification by the Area Authority prior to authorization. This covers activities such as vessel entry, Hot Work in Zone 1 hazardous areas, and complex isolations.",
+            classBDesc: "Class B Permits cover lower to medium risk activities like general Cold Work, shallow excavation, and Hot Work outside classified areas. These are authorized by the station's Responsible Supervisor.",
+            tricDesc: "The Toolbox Talk Risk Identification Card (TRIC) is an active daily assessment where the supervisor and workforce discuss job-specific hazards and control measures at the work site before starting tasks.",
+            isolationDesc: "Extended Period Isolation (EPI) and Lockout-Tagout (LOTO) mandate positive Isolation of all energy streams (mechanical & electrical) with physical padlocks, recorded directly on the station Isolation board.",
+
+            quizTitle: "Oilfield PTW Competency Assessment",
+            quizSub: "Test your operational knowledge to ensure safe executions and prevent severe field incidents.",
+            question: "Question",
+            checkAnswer: "Verify Answer",
+            score: "Final Score",
+            tryAgain: "Try Again",
+            congrats: "Outstanding! Your understanding of SP-2329 ensures field safety and crew protection.",
+            improve: "We advise reviewing the standard isolation and gas-testing procedures to ensure full field compliance.",
+
+            glossaryHeader: "Bilingual Oil & Gas Field Acronyms Glossary",
+            glossarySearch: "Search abbreviations or terms...",
+            term: "Term / Abbreviation",
+            meaning: "Technical & Field Operational Definition",
+            fieldApplicability: "Permit & Field Relevance"
+          }
+        };
+
+        const quizQuestions = [
+          {
+            id: 1,
+            qAr: "من هو الشخص المسؤول قانونياً عن إجراء فحص الغاز في موقع العمل بموجب وثيقة SP-2329؟",
+            qEn: "Under SP-2329, who is authorized and responsible for conducting gas testing at the work site?",
+            optionsAr: [
+              "حامل التصريح (Permit Holder) فقط",
+              "فاحص غاز مرخص ومعتمد (Authorised Gas Tester - AGT)",
+              "أي عامل متواجد في الحقل",
+              "مشرف السلامة والبيئة (HSE Advisor)"
+            ],
+            optionsEn: [
+              "The Permit Holder only",
+              "An Authorised Gas Tester (AGT)",
+              "Any operator available at site",
+              "The HSE Advisor"
+            ],
+            correctIdx: 1,
+            explanationAr: "فحص الغاز يجب أن يتم بواسطة فاحص غاز معتمد ومُرخص (AGT) يحمل بطاقة ترخيص سارية المفعول.",
+            explanationEn: "Gas testing must only be conducted by a licensed Authorised Gas Tester (AGT) holding a valid competency card."
+          },
+          {
+            id: 2,
+            qAr: "ما هو الإجراء الإلزامي قبل بدء أي عمل في الحقل لضمان فهم الطاقم للمخاطر وتغطية متطلبات السلامة الميدانية؟",
+            qEn: "What mandatory action must be completed at site before starting any work to ensure the crew understands specific hazards?",
+            optionsAr: [
+              "الاتصال بالمركز الرئيسي بمسقط للاستئذان",
+              "إجراء نقاش السلامة وتعبئة بطاقة تحديد المخاطر (TRIC)",
+              "تجهيز وجبة الغداء للطاقم",
+              "قراءة العقد التجاري للمشروع"
+            ],
+            optionsEn: [
+              "Calling the Muscat headquarters for verbal confirmation",
+              "Conducting a Toolbox Talk and completing the TRIC card with the crew",
+              "Preparing the team lunch",
+              "Reading the commercial project contract"
+            ],
+            correctIdx: 1,
+            explanationAr: "تعد بطاقة TRIC واجتماع ما قبل العمل حجر الأساس لضمان وعي الطاقم بالمخاطر المباشرة للمهمة.",
+            explanationEn: "Toolbox Talk and TRIC card completion are vital to align the team on immediate active safety hazards."
+          },
+          {
+            id: 3,
+            qAr: "في نظام العزل النفطي (LOTO)، ماذا يعني الاختصار الميداني EPI؟",
+            qEn: "In oilfield energy isolation protocols (LOTO), what does the acronym EPI stand for?",
+            optionsAr: [
+              "معدات الحماية الفردية الطارئة (Emergency Personal Instruments)",
+              "العزل لفترات ممتدة (Extended Period Isolation)",
+              "مضخة حقن الآبار الكهربائية (Electric Pump Injection)",
+              "مؤشر الضغط الخارجي (External Pressure Indicator)"
+            ],
+            optionsEn: [
+              "Emergency Personal Instruments",
+              "Extended Period Isolation",
+              "Electric Pump Injection",
+              "External Pressure Indicator"
+            ],
+            correctIdx: 1,
+            explanationAr: "يُستخدم العزل لفترات ممتدة (EPI) عند استمرار خروج المعدة عن الخدمة لفترة طويلة تتجاوز مدة التصريح الأساسي.",
+            explanationEn: "Extended Period Isolation (EPI) is utilized when equipment remains isolated beyond the duration of the active permit."
+          },
+          {
+            id: 4,
+            qAr: "ما هي المدة القصوى المسموح بها لصلاحية تصريح العمل من الفئة (أ) في حقول تنمية نفط عمان قبل الحاجة لإعادة تجديد أو إصدار جديد؟",
+            qEn: "What is the maximum allowed validity duration for a Class A Permit under PDO standards before requiring re-authorization?",
+            optionsAr: [
+              "7 أيام مع تجديد يومي معتمد",
+              "24 ساعة فقط غير قابلة للتمديد",
+              "شهر كامل دون تدقيق",
+              "نوبة عمل واحدة (Shift) بحد أقصى 12 ساعة فقط"
+            ],
+            optionsEn: [
+              "Up to 7 days with approved daily revalidations",
+              "24 hours only, strictly non-renewable",
+              "One full month without audits",
+              "One single shift (maximum 12 hours)"
+            ],
+            correctIdx: 0,
+            explanationAr: "يسمح للتصريح بالاستمرار حتى 7 أيام كحد أقصى بشرط إعادة المصادقة والتوقيع اليومي من مسؤول المنطقة قبل كل وردية.",
+            explanationEn: "Class A permits can remain open for up to 7 days, provided they are revalidated at the start of each daily shift."
+          }
+        ];
+
+        const oilfieldGlossary = [
+          { term: "AGT", arMeaning: "فاحص الغاز المعتمد والمصرح له", enMeaning: "Authorised Gas Tester", useAr: "يقوم بقياس مستويات H2S والأكسجين والغازات القابلة للاشتعال قبل العمل الساخن أو دخول الأماكن المغلقة.", useEn: "Measures toxic H2S, flammable gases, and oxygen levels before hot work or vessel entry." },
+          { term: "TRIC", arMeaning: "بطاقة تحديد المخاطر لحديث ما قبل العمل", enMeaning: "Toolbox Talk Risk Identification Card", useAr: "يتم تعبئتها في موقع العمل مباشرة بواسطة الطاقم لمناقشة المخاطر الفورية والبيئية والميكانيكية.", useEn: "Filled out directly at the site with the workforce to identify immediate live hazards." },
+          { term: "SIMOPS", arMeaning: "العمليات المتزامنة المتداخلة في موقع واحد", enMeaning: "Simultaneous Operations", useAr: "يتطلب إجراءات تنسيق إضافية واجتماعات مكثفة لمنع تداخل نشاطين خطيرين (مثل الحفر وصيانة الكهرباء بجوار بعضهما).", useEn: "Requires coordination reviews and special safety approvals when two potentially conflicting jobs occur in one area." },
+          { term: "EPI", arMeaning: "العزل لفترات ممتدة", enMeaning: "Extended Period Isolation", useAr: "نظام خاص لتسجيل وإبقاء المعدة معزولة وآمنة عندما لا يكون هناك عمل نشط عليها، لمنع تسرب الطاقة.", useEn: "Maintains positive isolation on equipment during extended periods of maintenance shutdown." },
+          { term: "LOTO", arMeaning: "إجراءات القفل وبطاقات التحذير", enMeaning: "Lockout - Tagout", useAr: "نظام عزل فيزيائي بموجبه يضع كل فني قفله الخاص على صمام العزل أو القاطع الكهربائي لضمان عدم التشغيل الخاطئ.", useEn: "Mechanical and electrical safety practice where energy isolators are locked with individual padlock devices." },
+          { term: "H2S", arMeaning: "غاز كبريتيد الهيدروجين السام والقاتل", enMeaning: "Hydrogen Sulfide Gas", useAr: "غاز مصاحب للنفط الخام شديد السمية وسريع الاشتعال، يتطلب أجهزة كشف غاز شخصية وأقنعة هروب للجميع.", useEn: "Highly toxic and flammable gas common in crude production. Mandates personal gas detectors and escape breathing apparatus." },
+          { term: "ALARP", arMeaning: "خفض المخاطر لأدنى حد ممكن عملياً", enMeaning: "As Low As Reasonably Practicable", useAr: "المبدأ الأساسي في تقييم المخاطر؛ يهدف لإثبات أن تكلفة ومخاطر أي نشاط تم خفضها بشكل يتناسب مع أثر السلامة المحقق.", useEn: "The core safety principle proving that risk has been minimized to a level where further mitigation is highly disproportionate." },
+          { term: "CSR", arMeaning: "ممثل الشركة المقيم بالموقع", enMeaning: "Company Site Representative", useAr: "أعلى سلطة رقابية تابعة للشركة (PDO) في موقع العمل أو الحقل لمراقبة أداء السلامة والجودة والإنتاج.", useEn: "The highest ranking company representative at site safeguarding contract compliance, safety, and production operations." }
+        ];
+
+        function App() {
+          const [lang, setLang] = useState('ar');
+          const [activeTab, setActiveTab] = useState('dashboard');
+          const [emergencyAlert, setEmergencyAlert] = useState(false);
+          const [searchQuery, setSearchQuery] = useState('');
+          
+          const [quizAnswers, setQuizAnswers] = useState({});
+          const [quizChecked, setQuizChecked] = useState(false);
+          const [quizScore, setQuizScore] = useState(0);
+
+          const [simStep, setSimStep] = useState(1);
+          const [simData, setSimData] = useState({
+            field: '',
+            facility: '',
+            jobDesc: '',
+            permitType: 'hotWork',
+            hazGas: false,
+            hazPress: false,
+            hazVolt: false,
+            hazHeight: false,
+            reqGasTest: false,
+            reqLoto: false,
+            reqTric: true,
+            reqStandby: false,
+            applicant: '',
+            holder: '',
+            issuer: ''
+          });
+          const [generatedPermit, setGeneratedPermit] = useState(null);
+
+          const toggleLanguage = () => {
+            setLang(lang === 'ar' ? 'en' : 'ar');
+          };
+
+          const trans = translations[lang];
+
+          const calculatedRiskLevel = useMemo(() => {
+            let score = 0;
+            if (simData.permitType === 'hotWork' || simData.permitType === 'confinedSpace') score += 3;
+            if (simData.hazGas) score += 3;
+            if (simData.hazPress) score += 2;
+            if (simData.hazVolt) score += 2;
+            if (simData.hazHeight) score += 1;
+            
+            if (score >= 5) return { level: lang === 'ar' ? 'عالية جداً (يتطلب فئة أ)' : 'Very High (Class A Required)', color: 'text-red-500 bg-red-50 border-red-200' };
+            if (score >= 3) return { level: lang === 'ar' ? 'متوسطة (يتطلب فئة ب)' : 'Medium (Class B Required)', color: 'text-amber-600 bg-amber-50 border-amber-200' };
+            return { level: lang === 'ar' ? 'منخفضة (تصريح فئة ب مبسط)' : 'Low (Simplified Class B)', color: 'text-emerald-600 bg-emerald-50 border-emerald-200' };
+          }, [simData, lang]);
+
+          const handleSimChange = (field, value) => {
+            setSimData(prev => ({ ...prev, [field]: value }));
+          };
+
+          const handleGeneratePermit = () => {
+            const randomNum = Math.floor(10000 + Math.random() * 90000);
+            const prefix = simData.permitType === 'hotWork' || simData.permitType === 'confinedSpace' ? 'PTW-A' : 'PTW-B';
+            const refNo = `${prefix}-${simData.field ? simData.field.substring(0,3).toUpperCase() : 'PDO'}-${randomNum}`;
+            setGeneratedPermit({
+              ...simData,
+              refNo,
+              riskInfo: calculatedRiskLevel,
+              date: new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US'),
+              timestamp: new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-US')
+            });
+            setSimStep(3);
+          };
+
+          const handleSelectQuizOption = (qId, optionIdx) => {
+            if (quizChecked) return;
+            setQuizAnswers(prev => ({ ...prev, [qId]: optionIdx }));
+          };
+
+          const checkQuizResults = () => {
+            let score = 0;
+            quizQuestions.forEach((q) => {
+              if (quizAnswers[q.id] === q.correctIdx) score += 1;
+            });
+            setQuizScore(score);
+            setQuizChecked(true);
+          };
+
+          const resetQuiz = () => {
+            setQuizAnswers({});
+            setQuizChecked(false);
+            setQuizScore(0);
+          };
+
+          const filteredGlossary = useMemo(() => {
+            return oilfieldGlossary.filter(item => {
+              const q = searchQuery.toLowerCase();
+              return (
+                item.term.toLowerCase().includes(q) ||
+                item.arMeaning.includes(q) ||
+                item.enMeaning.toLowerCase().includes(q)
+              );
+            });
+          }, [searchQuery]);
+
+          return (
+            <div className="flex flex-col min-h-screen" dir={trans.dir}>
+              {/* Header */}
+              <header className="bg-slate-950 border-b border-slate-800 sticky top-0 z-50 shadow-md">
+                <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg">
+                      PDO
+                    </div>
+                    <div>
+                      <h1 className="text-xl md:text-2xl font-bold text-white">{trans.title}</h1>
+                      <p className="text-xs text-slate-400 font-medium">{trans.subtitle}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 flex-wrap">
+                    <div className="bg-slate-900 border border-amber-500/30 text-amber-400 px-3 py-1.5 rounded-full text-xs font-semibold">
+                      {trans.designer}
+                    </div>
+                    <button onClick={toggleLanguage} className="bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-1.5 rounded-lg font-bold text-sm shadow">
+                      🌐 {trans.langToggle}
+                    </button>
+                  </div>
+                </div>
+              </header>
+
+              {/* Navigation */}
+              <nav className="bg-slate-950/80 backdrop-blur-md border-b border-slate-800 sticky top-16 z-40">
+                <div className="max-w-7xl mx-auto px-4 overflow-x-auto">
+                  <div className="flex space-x-1 md:space-x-2 py-2 min-w-max">
+                    <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${activeTab === 'dashboard' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}`}>
+                      📊 {trans.navDashboard}
+                    </button>
+                    <button onClick={() => setActiveTab('simulator')} className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${activeTab === 'simulator' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}`}>
+                      ⚙️ {trans.navSimulator}
+                    </button>
+                    <button onClick={() => setActiveTab('guide')} className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${activeTab === 'guide' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}`}>
+                      📖 {trans.navGuide}
+                    </button>
+                    <button onClick={() => setActiveTab('quiz')} className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${activeTab === 'quiz' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}`}>
+                      📝 {trans.navQuiz}
+                    </button>
+                    <button onClick={() => setActiveTab('glossary')} className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${activeTab === 'glossary' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}`}>
+                      🔍 {trans.navGlossary}
+                    </button>
+                  </div>
+                </div>
+              </nav>
+
+              {/* Main */}
+              <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
+                {activeTab === 'dashboard' && (
+                  <div className="space-y-6">
+                    <div className={`p-4 rounded-xl border transition-all ${emergencyAlert ? 'bg-red-950/80 border-red-700 text-red-200 animate-pulse' : 'bg-emerald-950/30 border-emerald-800 text-emerald-200'}`}>
+                      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl">⚠️</span>
+                          <div>
+                            <h3 className="font-bold">{trans.safetyAlert}: {emergencyAlert ? "H2S GAS DETECTED" : trans.safeOps}</h3>
+                            <p className="text-xs text-slate-300 mt-1">{emergencyAlert ? "Qarn Alam Station Zone 2 - Evacuation Initiated." : trans.simopsWarning}</p>
+                          </div>
+                        </div>
+                        <button onClick={() => setEmergencyAlert(!emergencyAlert)} className="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-lg">
+                          {emergencyAlert ? trans.resetAlert : trans.triggerSimAlert}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div className="bg-slate-950/60 p-5 rounded-xl border border-slate-800 flex justify-between items-center">
+                        <div>
+                          <p className="text-xs text-slate-400 font-semibold">{trans.activePermits}</p>
+                          <p className="text-3xl font-black text-amber-500 mt-1">42</p>
+                        </div>
+                        <div className="text-2xl">📋</div>
+                      </div>
+                      <div className="bg-slate-950/60 p-5 rounded-xl border border-slate-800 flex justify-between items-center">
+                        <div>
+                          <p className="text-xs text-slate-400 font-semibold">{trans.pendingApprovals}</p>
+                          <p className="text-3xl font-black text-amber-500 mt-1">11</p>
+                        </div>
+                        <div className="text-2xl">✍️</div>
+                      </div>
+                      <div className="bg-slate-950/60 p-5 rounded-xl border border-slate-800 flex justify-between items-center">
+                        <div>
+                          <p className="text-xs text-slate-400 font-semibold">{trans.isolatedEquipment}</p>
+                          <p className="text-3xl font-black text-red-500 mt-1">154</p>
+                        </div>
+                        <div className="text-2xl">🔒</div>
+                      </div>
+                      <div className="bg-slate-950/60 p-5 rounded-xl border border-slate-800 flex justify-between items-center">
+                        <div>
+                          <p className="text-xs text-slate-400 font-semibold">{trans.simopsCount}</p>
+                          <p className="text-3xl font-black text-cyan-400 mt-1">3</p>
+                        </div>
+                        <div className="text-2xl">⚡</div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                      <div className="bg-slate-950/60 p-6 rounded-xl border border-slate-800 lg:col-span-2">
+                        <h3 className="font-bold text-lg text-white mb-4">📊 {trans.permitDistribution}</h3>
+                        <div className="space-y-4">
+                          <div>
+                            <div className="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                              <span>{trans.classA}</span>
+                              <span className="text-red-400">14 (33%)</span>
+                            </div>
+                            <div className="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
+                              <div className="bg-red-500 h-full" style={{ width: '33%' }}></div>
+                            </div>
+                          </div>
+                          <div>
+                            <div className="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                              <span>{trans.classB}</span>
+                              <span className="text-amber-400">28 (67%)</span>
+                            </div>
+                            <div className="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
+                              <div className="bg-amber-500 h-full" style={{ width: '67%' }}></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="bg-slate-950/60 p-6 rounded-xl border border-slate-800">
+                        <h3 className="font-bold text-lg text-white mb-4">🌡️ {lang === 'ar' ? 'بيئة الحقل الحالية' : 'Live Field Environment'}</h3>
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between bg-slate-900 p-2 rounded"><span>Fahud / فهود</span><span className="text-amber-400 font-bold">46°C</span></div>
+                          <div className="flex justify-between bg-slate-900 p-2 rounded"><span>Nimr / نمر</span><span className="text-amber-400 font-bold">42°C</span></div>
+                          <div className="flex justify-between bg-slate-900 p-2 rounded"><span>Qarn Alam / قرن العلم</span><span className="text-cyan-400 font-bold">39°C</span></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'simulator' && (
+                  <div className="bg-slate-950/60 p-6 rounded-xl border border-slate-800 max-w-3xl mx-auto">
+                    <h2 className="text-xl font-bold text-white text-center mb-6">⚙️ {trans.simHeader}</h2>
+                    
+                    {simStep === 1 && (
+                      <div className="space-y-4">
+                        <h3 className="text-amber-400 font-bold text-sm">{trans.step} 1: {trans.step1}</h3>
+                        <div>
+                          <label className="block text-xs text-slate-300 mb-1">{trans.field}</label>
+                          <select value={simData.field} onChange={(e) => handleSimChange('field', e.target.value)} className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs">
+                            <option value="">{trans.selectField}</option>
+                            <option value="Fahud">Fahud / فهود</option>
+                            <option value="Nimr">Nimr / نمر</option>
+                            <option value="Marmul">Marmul / مرمول</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs text-slate-300 mb-1">{trans.facility}</label>
+                          <input type="text" value={simData.facility} onChange={(e) => handleSimChange('facility', e.target.value)} placeholder="Station / المحطة" className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs" />
+                        </div>
+                        <div>
+                          <label className="block text-xs text-slate-300 mb-1">{trans.jobDesc}</label>
+                          <textarea value={simData.jobDesc} onChange={(e) => handleSimChange('jobDesc', e.target.value)} placeholder={trans.jobDescPlaceholder} rows="3" className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs" />
+                        </div>
+                        <div className="flex justify-end pt-4"><button onClick={() => setSimStep(2)} disabled={!simData.field || !simData.facility || !simData.jobDesc} className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 py-2 rounded text-xs disabled:opacity-50">{trans.next}</button></div>
+                      </div>
+                    )}
+
+                    {simStep === 2 && (
+                      <div className="space-y-4">
+                        <h3 className="text-amber-400 font-bold text-sm">{trans.step} 2: {trans.step2}</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="bg-slate-900 p-4 rounded border border-slate-800 space-y-2">
+                            <p className="font-bold text-xs text-white">☠️ {trans.hazardsTitle}</p>
+                            <label className="flex items-center gap-2 text-xs cursor-pointer"><input type="checkbox" checked={simData.hazGas} onChange={(e) => handleSimChange('hazGas', e.target.checked)} /> <span>{trans.hazGas}</span></label>
+                            <label className="flex items-center gap-2 text-xs cursor-pointer"><input type="checkbox" checked={simData.hazPress} onChange={(e) => handleSimChange('hazPress', e.target.checked)} /> <span>{trans.hazPress}</span></label>
+                          </div>
+                          <div className="bg-slate-900 p-4 rounded border border-slate-800 space-y-2">
+                            <p className="font-bold text-xs text-white">🛡️ {trans.precautionsTitle}</p>
+                            <label className="flex items-center gap-2 text-xs cursor-pointer"><input type="checkbox" checked={simData.reqGasTest} onChange={(e) => handleSimChange('reqGasTest', e.target.checked)} /> <span>{trans.reqGasTest}</span></label>
+                            <label className="flex items-center gap-2 text-xs cursor-pointer"><input type="checkbox" checked={simData.reqLoto} onChange={(e) => handleSimChange('reqLoto', e.target.checked)} /> <span>{trans.reqLoto}</span></label>
+                          </div>
+                        </div>
+                        <div className="bg-slate-900 p-4 rounded border border-slate-800 grid grid-cols-3 gap-2">
+                          <input type="text" value={simData.applicant} onChange={(e) => handleSimChange('applicant', e.target.value)} placeholder="Applicant Name" className="bg-slate-950 border border-slate-700 rounded p-2 text-xs" />
+                          <input type="text" value={simData.holder} onChange={(e) => handleSimChange('holder', e.target.value)} placeholder="Holder Name" className="bg-slate-950 border border-slate-700 rounded p-2 text-xs" />
+                          <input type="text" value={simData.issuer} onChange={(e) => handleSimChange('issuer', e.target.value)} placeholder="Issuer Name" className="bg-slate-950 border border-slate-700 rounded p-2 text-xs" />
+                        </div>
+                        <div className="flex justify-between pt-4">
+                          <button onClick={() => setSimStep(1)} className="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded text-xs">{trans.prev}</button>
+                          <button onClick={handleGeneratePermit} disabled={!simData.applicant || !simData.holder || !simData.issuer} className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 py-2 rounded text-xs disabled:opacity-50">{trans.generatePermit}</button>
+                        </div>
+                      </div>
+                    )}
+
+                    {simStep === 3 && generatedPermit && (
+                      <div className="space-y-4">
+                        <div className="bg-white text-slate-900 p-6 rounded-lg border-2 border-amber-500 space-y-4 shadow-xl">
+                          <div className="flex justify-between items-center border-b pb-2">
+                            <span className="font-black text-amber-500 text-lg">PDO PTW</span>
+                            <span className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded font-bold uppercase">{trans.statusApproved}</span>
+                          </div>
+                          <div className="text-xs space-y-1">
+                            <p><strong>{trans.docRef}:</strong> {generatedPermit.refNo}</p>
+                            <p><strong>{trans.field}:</strong> {generatedPermit.field} / {generatedPermit.facility}</p>
+                            <p><strong>Scope:</strong> {generatedPermit.jobDesc}</p>
+                          </div>
+                          <div className="border-t pt-2 grid grid-cols-3 gap-2 text-[10px] text-center">
+                            <div className="bg-slate-50 p-2 rounded"><strong>Applicant:</strong> {generatedPermit.applicant}</div>
+                            <div className="bg-amber-50 p-2 rounded border border-amber-200"><strong>Holder:</strong> {generatedPermit.holder}</div>
+                            <div className="bg-slate-50 p-2 rounded"><strong>Issuer:</strong> {generatedPermit.issuer}</div>
+                          </div>
+                        </div>
+                        <div className="flex justify-between">
+                          <button onClick={() => setSimStep(2)} className="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded text-xs">{trans.prev}</button>
+                          <button onClick={() => window.print()} className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 py-2 rounded text-xs">{trans.printDoc}</button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {activeTab === 'guide' && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
+                    <div className="bg-slate-950/60 p-5 rounded-xl border border-slate-800">
+                      <h4 className="font-bold text-amber-400 text-sm mb-2">🔴 {trans.classA}</h4>
+                      <p className="text-xs text-slate-300 leading-relaxed">{trans.classADesc}</p>
+                    </div>
+                    <div className="bg-slate-950/60 p-5 rounded-xl border border-slate-800">
+                      <h4 className="font-bold text-amber-400 text-sm mb-2">🟡 {trans.classB}</h4>
+                      <p className="text-xs text-slate-300 leading-relaxed">{trans.classBDesc}</p>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'quiz' && (
+                  <div className="bg-slate-950/60 p-6 rounded-xl border border-slate-800 max-w-2xl mx-auto">
+                    <h2 className="text-lg font-bold text-white text-center mb-4">{trans.quizTitle}</h2>
+                    <div className="space-y-4 text-xs">
+                      {quizQuestions.map((q, idx) => (
+                        <div key={q.id} className="bg-slate-900 p-4 rounded border border-slate-800 space-y-2">
+                          <p className="font-bold text-white">{idx+1}. {lang === 'ar' ? q.qAr : q.qEn}</p>
+                          <div className="grid grid-cols-1 gap-1">
+                            {(lang === 'ar' ? q.optionsAr : q.optionsEn).map((opt, optIdx) => (
+                              <button key={optIdx} disabled={quizChecked} onClick={() => handleSelectQuizOption(q.id, optIdx)} className={`p-2 rounded border text-right text-xs transition ${quizAnswers[q.id] === optIdx ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-slate-950 border-slate-800'}`}>
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                      {!quizChecked ? (
+                        <button onClick={checkQuizResults} className="w-full bg-amber-500 text-slate-950 font-bold p-2.5 rounded text-xs mt-4">{trans.checkAnswer}</button>
+                      ) : (
+                        <div className="text-center p-4 bg-slate-900 rounded border border-slate-800 mt-4">
+                          <p className="font-bold text-base text-amber-400">{trans.score}: {quizScore} / {quizQuestions.length}</p>
+                          <button onClick={resetQuiz} className="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded text-xs mt-2">🔄 {trans.tryAgain}</button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'glossary' && (
+                  <div className="space-y-4 max-w-3xl mx-auto">
+                    <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={trans.glossarySearch} className="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-xs text-slate-200" />
+                    <div className="space-y-2">
+                      {filteredGlossary.map((item, idx) => (
+                        <div key={idx} className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 flex justify-between items-start gap-4 text-xs">
+                          <div>
+                            <span className="font-mono bg-amber-500/10 text-amber-400 p-1.5 rounded font-bold">{item.term}</span>
+                            <span className="font-bold text-white block mt-2">{lang === 'ar' ? item.arMeaning : item.enMeaning}</span>
+                          </div>
+                          <p className="text-slate-300 italic">{lang === 'ar' ? item.useAr : item.useEn}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </main>
+
+              {/* Footer */}
+              <footer className="bg-slate-950 border-t border-slate-800 text-slate-500 text-xs py-6 mt-auto">
+                <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4 text-center">
+                  <div>
+                    <p className="font-bold text-slate-400">{trans.title}</p>
+                    <p className="text-[10px] text-slate-500">PDO PTW Standard SP-2329 Training Tool</p>
+                  </div>
+                  <div className="bg-slate-900 border border-slate-800 px-4 py-2 rounded-full text-slate-300 font-bold">
+                    {trans.designer}
+                  </div>
+                  <p className="text-[10px]">&copy; 2026 Concession Operations Portal</p>
+                </div>
+              </footer>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
